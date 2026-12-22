@@ -30,6 +30,11 @@ const timeline = [
     date: "October 6, 2025",
     image: "/images/wedding.jpg",
   },
+  {
+    title: "First Trip — Vietnam",
+    date: "August 16, 2026",
+    image: "/images/first-trip.jpg",
+  },
 ];
 
 export default function Story() {
@@ -68,6 +73,7 @@ export default function Story() {
                           alt={item.title}
                           width={112}
                           height={112}
+                          className="h-full w-full object-cover"
                         />
                       </div>
                     </div>
