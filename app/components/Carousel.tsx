@@ -10,6 +10,10 @@ interface CarouselProps {
 }
 
 const AUTOPLAY_MS = 4000;
+// Long albums show a "3 / 44" counter instead of dots, which wouldn't fit:
+// on phones above MAX_MOBILE_DOTS positions, on every screen above MAX_DOTS.
+const MAX_MOBILE_DOTS = 10;
+const MAX_DOTS = 20;
 
 // Width of one slide plus the gap after it, i.e. how far one "step" scrolls.
 function stepWidth(track: HTMLElement | null) {
@@ -25,6 +29,8 @@ export default function Carousel({ images, label }: CarouselProps) {
   // Number of distinct scroll positions (fewer than images when several slides are visible).
   const [stops, setStops] = useState(images.length);
   const [paused, setPaused] = useState(false);
+  // How many photos are on screen at once (1 on phones, 2–3 on wider screens).
+  const visible = Math.max(1, images.length - stops + 1);
 
   const measure = useCallback(() => {
     const track = trackRef.current;
@@ -129,21 +135,41 @@ export default function Carousel({ images, label }: CarouselProps) {
             <ChevronRight className="h-6 w-6" />
           </button>
 
+          {/* Counter for long albums, where a row of dots wouldn't fit */}
+          {stops > MAX_MOBILE_DOTS && (
+            <p
+              className={`mt-6 text-center text-sm tracking-wide text-pink-500 ${
+                stops > MAX_DOTS ? "" : "md:hidden"
+              }`}
+              aria-live="polite"
+            >
+              {visible > 1
+                ? `${active + 1}–${active + visible} / ${images.length}`
+                : `${active + 1} / ${images.length}`}
+            </p>
+          )}
+
           {/* Dots */}
-          <div className="mt-8 flex justify-center gap-2">
-            {Array.from({ length: stops }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Go to photo ${i + 1}`}
-                aria-current={i === active}
-                className={`h-2.5 rounded-full transition-all ${
-                  i === active ? "w-8 bg-pink-600" : "w-2.5 bg-pink-200 hover:bg-pink-300"
-                }`}
-              />
-            ))}
-          </div>
+          {stops <= MAX_DOTS && (
+            <div
+              className={`mt-8 justify-center gap-2 ${
+                stops > MAX_MOBILE_DOTS ? "hidden md:flex" : "flex"
+              }`}
+            >
+              {Array.from({ length: stops }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to photo ${i + 1}`}
+                  aria-current={i === active}
+                  className={`h-2.5 rounded-full transition-all ${
+                    i === active ? "w-8 bg-pink-600" : "w-2.5 bg-pink-200 hover:bg-pink-300"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>
